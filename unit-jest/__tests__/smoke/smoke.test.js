@@ -1,61 +1,61 @@
 // SMOKE SUITE - Unit level
-// Objetivo: verificar rápido que el "camino feliz" de cada módulo crítico
-// funciona. Si algo aquí falla, no tiene sentido correr la regresión.
+// Goal: quickly check that the happy path of every critical module works.
+// If anything here fails, there is no point in running regression.
 
 const { validarPesoMascota } = require('../../src/utils/validaciones')
 const { crearReserva } = require('../../src/services/reservaService')
 const { generarResumenReserva, PRECIO_INDIVIDUAL } = require('../../src/services/resumenService')
-const { PESOS } = require('../fixtures/peso.fixture')
-const { IDS, RESERVA_RESUMEN, crearReservaDominio } = require('../fixtures/reserva.fixture')
-const { VIAJE_VALIDO, crearViajeFake } = require('../fixtures/viaje.fixture')
+const { WEIGHTS } = require('../fixtures/weight.fixture')
+const { IDS, SUMMARY_RESERVATION, buildReservation } = require('../fixtures/reservation.fixture')
+const { VALID_TRIP, buildTrip } = require('../fixtures/trip.fixture')
 
 describe('Smoke - Unit', () => {
 
-    let reserva
+    let reservation
 
     beforeEach(() => {
-        reserva = crearReservaDominio()
+        reservation = buildReservation()
     })
 
-    test('UT-SM-01 validarPesoMascota acepta un peso válido', () => {
+    test('UT-SM-01 validarPesoMascota accepts a valid weight', () => {
         // ARRANGE
-        const peso = PESOS.VALIDO
+        const weight = WEIGHTS.VALID
         // ACT
-        const resultado = validarPesoMascota(peso)
+        const result = validarPesoMascota(weight)
         // ASSERT
-        expect(resultado).toBe(true)
+        expect(result).toBe(true)
     })
 
-    test('UT-SM-02 una reserva nueva inicia en estado activa', () => {
+    test('UT-SM-02 a new reservation starts in the "activa" state', () => {
         // ACT
-        const estado = reserva.getEstado()
+        const state = reservation.getEstado()
         // ASSERT
-        expect(estado).toBe('activa')
+        expect(state).toBe('activa')
     })
 
-    test('UT-SM-03 cancelar() cambia la reserva de activa a cancelada', () => {
+    test('UT-SM-03 cancelar() moves the reservation from activa to cancelada', () => {
         // ACT
-        reserva.cancelar()
+        reservation.cancelar()
         // ASSERT
-        expect(reserva.getEstado()).toBe('cancelada')
+        expect(reservation.getEstado()).toBe('cancelada')
     })
 
-    test('UT-SM-04 crearReserva crea la reserva cuando el viaje tiene lugares', () => {
+    test('UT-SM-04 crearReserva creates the reservation when the trip has seats', () => {
         // ARRANGE
-        const viajeRepoMock = { obtenerPorId: jest.fn().mockReturnValue(crearViajeFake({ reservados: 3 })) }
-        const datos = { viajeId: IDS.viaje, mascotaId: IDS.mascota }
+        const tripRepoMock = { obtenerPorId: jest.fn().mockReturnValue(buildTrip({ reservados: 3 })) }
+        const data = { viajeId: IDS.trip, mascotaId: IDS.pet }
         // ACT
-        const resultado = crearReserva(viajeRepoMock, datos)
+        const result = crearReserva(tripRepoMock, data)
         // ASSERT
-        expect(resultado.ok).toBeTruthy()
-        expect(resultado.lugaresRestantes).toBe(4)
+        expect(result.ok).toBeTruthy()
+        expect(result.lugaresRestantes).toBe(4)
     })
 
-    test('UT-SM-05 generarResumenReserva sin paquete cobra el precio individual', () => {
+    test('UT-SM-05 generarResumenReserva without a package charges the single-trip price', () => {
         // ACT
-        const resumen = generarResumenReserva(RESERVA_RESUMEN, VIAJE_VALIDO)
+        const summary = generarResumenReserva(SUMMARY_RESERVATION, VALID_TRIP)
         // ASSERT
-        expect(resumen).toEqual(expect.objectContaining({
+        expect(summary).toEqual(expect.objectContaining({
             codigo: 'DT-2026-0042',
             total: PRECIO_INDIVIDUAL
         }))

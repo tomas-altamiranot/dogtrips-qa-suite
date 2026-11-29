@@ -1,29 +1,29 @@
-// REGRESSION - crearReserva (dependencia inyectada: viajeRepo)
-// Técnicas: Decision Table (datos completos? / viaje existe? / hay lugar?),
-// BVA sobre la capacidad (último lugar), mocks con jest.fn().
+// REGRESSION - crearReserva (injected dependency: trip repository)
+// Techniques: Decision Table (complete data? / trip exists? / seats left?),
+// BVA on capacity (last seat), mocks with jest.fn().
 //
-// | datos completos | viaje existe | lugares > 0 | resultado            |
-// |-----------------|--------------|-------------|----------------------|
-// | No              | -            | -           | Faltan datos         |
-// | Sí              | No           | -           | Viaje no encontrado  |
-// | Sí              | Sí           | No          | Viaje lleno          |
-// | Sí              | Sí           | Sí          | ok: true             |
+// | complete data | trip exists | seats > 0 | result               |
+// |---------------|-------------|-----------|----------------------|
+// | No            | -           | -         | Missing data         |
+// | Yes           | No          | -         | Trip not found       |
+// | Yes           | Yes         | No        | Trip full            |
+// | Yes           | Yes         | Yes       | ok: true             |
 
 const { crearReserva } = require('../../src/services/reservaService')
 const Reserva = require('../../src/utils/Reserva')
-const { crearViajeFake } = require('../fixtures/viaje.fixture')
-const { IDS } = require('../fixtures/reserva.fixture')
+const { buildTrip } = require('../fixtures/trip.fixture')
+const { IDS } = require('../fixtures/reservation.fixture')
 
 describe('Regression - crearReserva (Decision Table)', () => {
 
-    let viajeRepoMock
-    let datos
+    let tripRepoMock
+    let data
 
-    // beforeEach: mock limpio por test, así toHaveBeenCalledWith no "hereda"
-    // llamadas de otro test.
+    // beforeEach: a clean mock per test, so toHaveBeenCalledWith never
+    // "inherits" calls from another test.
     beforeEach(() => {
-        viajeRepoMock = { obtenerPorId: jest.fn() }
-        datos = { viajeId: IDS.viaje, mascotaId: IDS.mascota }
+        tripRepoMock = { obtenerPorId: jest.fn() }
+        data = { viajeId: IDS.trip, mascotaId: IDS.pet }
     })
 
     afterEach(() => {
@@ -31,54 +31,54 @@ describe('Regression - crearReserva (Decision Table)', () => {
     })
 
     // --- POSITIVE ---
-    test('UT-RG-18 [Positive][Decision Table] regresa una instancia de Reserva activa con los ids', () => {
-        viajeRepoMock.obtenerPorId.mockReturnValue(crearViajeFake({ reservados: 2 }))   // ARRANGE
+    test('UT-RG-18 [Positive][Decision Table] returns an active Reserva instance with the ids', () => {
+        tripRepoMock.obtenerPorId.mockReturnValue(buildTrip({ reservados: 2 }))   // ARRANGE
 
-        const resultado = crearReserva(viajeRepoMock, datos)                           // ACT
+        const result = crearReserva(tripRepoMock, data)                           // ACT
 
-        expect(resultado.reserva).toBeInstanceOf(Reserva)                              // ASSERT
-        expect(resultado.reserva).toEqual(expect.objectContaining({
-            mascotaId: IDS.mascota,
-            viajeId: IDS.viaje,
+        expect(result.reserva).toBeInstanceOf(Reserva)                           // ASSERT
+        expect(result.reserva).toEqual(expect.objectContaining({
+            mascotaId: IDS.pet,
+            viajeId: IDS.trip,
             estado: 'activa'
         }))
-        expect(viajeRepoMock.obtenerPorId).toHaveBeenCalledWith(IDS.viaje)
+        expect(tripRepoMock.obtenerPorId).toHaveBeenCalledWith(IDS.trip)
     })
 
     // --- NEGATIVE ---
-    test('UT-RG-14 [Negative][Decision Table] falta mascotaId: no consulta el repositorio', () => {
-        const resultado = crearReserva(viajeRepoMock, { viajeId: IDS.viaje })
+    test('UT-RG-14 [Negative][Decision Table] missing mascotaId: the repository is never queried', () => {
+        const result = crearReserva(tripRepoMock, { viajeId: IDS.trip })
 
-        expect(resultado).toEqual({ ok: false, error: 'Faltan datos obligatorios de la reserva' })
-        expect(viajeRepoMock.obtenerPorId).not.toHaveBeenCalled()
+        expect(result).toEqual({ ok: false, error: 'Faltan datos obligatorios de la reserva' })
+        expect(tripRepoMock.obtenerPorId).not.toHaveBeenCalled()
     })
 
-    test('UT-RG-15 [Negative][Decision Table] el viaje no existe', () => {
-        viajeRepoMock.obtenerPorId.mockReturnValue(null)
+    test('UT-RG-15 [Negative][Decision Table] the trip does not exist', () => {
+        tripRepoMock.obtenerPorId.mockReturnValue(null)
 
-        const resultado = crearReserva(viajeRepoMock, datos)
+        const result = crearReserva(tripRepoMock, data)
 
-        expect(resultado.ok).toBe(false)
-        expect(resultado.error).toBe('Viaje no encontrado')
+        expect(result.ok).toBe(false)
+        expect(result.error).toBe('Viaje no encontrado')
     })
 
-    test('UT-RG-16 [Negative][Decision Table] el viaje está lleno', () => {
-        viajeRepoMock.obtenerPorId.mockReturnValue(crearViajeFake({ reservados: 8 }))
+    test('UT-RG-16 [Negative][Decision Table] the trip is full', () => {
+        tripRepoMock.obtenerPorId.mockReturnValue(buildTrip({ reservados: 8 }))
 
-        const resultado = crearReserva(viajeRepoMock, datos)
+        const result = crearReserva(tripRepoMock, data)
 
-        expect(resultado.error).toBe('Viaje lleno')
-        expect(resultado).not.toHaveProperty('reserva')
+        expect(result.error).toBe('Viaje lleno')
+        expect(result).not.toHaveProperty('reserva')
     })
 
     // --- EDGE ---
-    test('UT-RG-17 [Edge][BVA] reservar el último lugar deja 0 lugares restantes', () => {
-        viajeRepoMock.obtenerPorId.mockReturnValue(crearViajeFake({ capacidad_maxima: 8, reservados: 7 }))
+    test('UT-RG-17 [Edge][BVA] booking the last seat leaves 0 seats', () => {
+        tripRepoMock.obtenerPorId.mockReturnValue(buildTrip({ capacidad_maxima: 8, reservados: 7 }))
 
-        const resultado = crearReserva(viajeRepoMock, datos)
+        const result = crearReserva(tripRepoMock, data)
 
-        expect(resultado.ok).toBe(true)
-        expect(resultado.lugaresRestantes).toBe(0)
+        expect(result.ok).toBe(true)
+        expect(result.lugaresRestantes).toBe(0)
     })
 
 })

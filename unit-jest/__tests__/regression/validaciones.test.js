@@ -1,45 +1,45 @@
 // REGRESSION - validarPesoMascota
-// Técnicas: Boundary Value Analysis (0.5 y 90), Equivalence Partitioning,
-// Error guessing (tipos inválidos).
+// Techniques: Boundary Value Analysis (0.5 and 90), Equivalence Partitioning,
+// Error guessing (invalid types).
 
 const { validarPesoMascota, PESO_MINIMO, PESO_MAXIMO } = require('../../src/utils/validaciones')
-const { PESOS } = require('../fixtures/peso.fixture')
+const { WEIGHTS } = require('../fixtures/weight.fixture')
 
 describe('Regression - validarPesoMascota', () => {
 
     // --- EDGE (BVA) ---
-    test('UT-RG-01 [Edge][BVA] acepta exactamente el peso mínimo (0.5 kg)', () => {
-        expect(validarPesoMascota(PESOS.EN_EL_MINIMO)).toBe(true)
+    test('UT-RG-01 [Edge][BVA] accepts exactly the minimum weight (0.5 kg)', () => {
+        expect(validarPesoMascota(WEIGHTS.AT_MINIMUM)).toBe(true)
     })
 
-    test('UT-RG-02 [Edge][BVA] acepta exactamente el peso máximo (90 kg)', () => {
-        expect(validarPesoMascota(PESOS.EN_EL_MAXIMO)).toBe(true)
+    test('UT-RG-02 [Edge][BVA] accepts exactly the maximum weight (90 kg)', () => {
+        expect(validarPesoMascota(WEIGHTS.AT_MAXIMUM)).toBe(true)
     })
 
-    test('UT-RG-03 [Edge][BVA] rechaza el valor justo debajo del mínimo (0.49 kg)', () => {
-        const peso = PESO_MINIMO - 0.01                // ARRANGE
-        const resultado = validarPesoMascota(peso)     // ACT
-        expect(resultado).toBeFalsy()                  // ASSERT
+    test('UT-RG-03 [Edge][BVA] rejects the value just below the minimum (0.49 kg)', () => {
+        const weight = PESO_MINIMO - 0.01               // ARRANGE
+        const result = validarPesoMascota(weight)       // ACT
+        expect(result).toBeFalsy()                      // ASSERT
     })
 
-    test('UT-RG-04 [Edge][BVA] rechaza el valor justo arriba del máximo (90.01 kg)', () => {
-        const peso = PESO_MAXIMO + 0.01
-        const resultado = validarPesoMascota(peso)
-        expect(resultado).toBe(false)
+    test('UT-RG-04 [Edge][BVA] rejects the value just above the maximum (90.01 kg)', () => {
+        const weight = PESO_MAXIMO + 0.01
+        const result = validarPesoMascota(weight)
+        expect(result).toBe(false)
     })
 
-    // --- NEGATIVE (Error guessing, data-driven con test.each) ---
+    // --- NEGATIVE (Error guessing, data-driven with test.each) ---
     test.each([
-        ['string numérico', '25'],
+        ['numeric string', '25'],
         ['null', null],
         ['undefined', undefined],
         ['NaN', NaN],
-        ['objeto', { peso: 25 }]
-    ])('UT-RG-05 [Negative][Error guessing] rechaza un peso de tipo inválido: %s', (_desc, valor) => {
-        expect(validarPesoMascota(valor)).toBe(false)
+        ['object', { peso: 25 }]
+    ])('UT-RG-05 [Negative][Error guessing] rejects a weight of an invalid type: %s', (_desc, value) => {
+        expect(validarPesoMascota(value)).toBe(false)
     })
 
-    test('UT-RG-06 [Negative][EP] rechaza un peso negativo', () => {
+    test('UT-RG-06 [Negative][EP] rejects a negative weight', () => {
         expect(validarPesoMascota(-5)).toBe(false)
     })
 

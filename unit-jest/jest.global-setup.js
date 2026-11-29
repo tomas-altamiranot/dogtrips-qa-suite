@@ -1,6 +1,6 @@
-// Fija la zona horaria de la ejecución a la del negocio (Mérida / CDMX).
-// Sin esto, los tests que dependen de fechas darían resultados distintos
-// en una máquina en UTC (por ejemplo, un servidor de CI) y en las nuestras.
+// Pins the run's time zone to the business one (Mérida / Mexico City).
+// Without it, date-based tests would give different results on a UTC
+// machine (for example a CI server) and on ours.
 module.exports = async () => {
     process.env.TZ = 'America/Mexico_City'
 }

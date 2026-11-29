@@ -1,8 +1,8 @@
-// Corre la colección con Newman leyendo las contraseñas de .env (nunca del repo).
-// Equivale a:
+// Runs the collection with Newman, reading the passwords from .env (never from the repo).
+// Equivalent to:
 //   newman run DogTrips_API.postman_collection.json -e environments/local.postman_environment.json \
 //     --folder "01 Smoke" --env-var adminPassword=... -r cli,htmlextra
-// Uso: node run-newman.js <smoke|regression|data|defects> [local|render]
+// Usage: node run-newman.js <smoke|regression|data|defects> [local|render]
 require('dotenv').config({ quiet: true })
 const newman = require('newman')
 
@@ -12,11 +12,11 @@ const target = process.argv[3] || process.env.TARGET || 'local'
 const suites = {
     smoke: { folder: '01 Smoke' },
     regression: { folder: '02 Regression' },
-    data: { folder: '03 Data-driven (CSV peso)', iterationData: 'data/pesos.csv' },
+    data: { folder: '03 Data-driven (CSV weight)', iterationData: 'data/weights.csv' },
     defects: { folder: '04 Known defects' }
 }
 const cfg = suites[suite]
-if (!cfg) { console.error('Suite desconocida: ' + suite); process.exit(1) }
+if (!cfg) { console.error('Unknown suite: ' + suite); process.exit(1) }
 
 newman.run({
     collection: require('./DogTrips_API.postman_collection.json'),
@@ -26,8 +26,8 @@ newman.run({
     envVar: [
         { key: 'adminEmail', value: process.env.ADMIN_EMAIL },
         { key: 'adminPassword', value: process.env.ADMIN_PASSWORD },
-        { key: 'clienteEmail', value: process.env.CLIENT_EMAIL },
-        { key: 'clientePassword', value: process.env.CLIENT_PASSWORD }
+        { key: 'clientEmail', value: process.env.CLIENT_EMAIL },
+        { key: 'clientPassword', value: process.env.CLIENT_PASSWORD }
     ],
     reporters: ['cli', 'htmlextra'],
     reporter: { htmlextra: { export: `newman-report/${suite}-${target}.html`, title: `DogTrips API - ${suite} (${target})`, skipSensitiveData: true } }

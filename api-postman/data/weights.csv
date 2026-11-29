@@ -1,0 +1,8 @@
+case,weight,expectedStatus
+valid,25,201
+at_minimum,0.5,201
+at_maximum,90,201
+just_below_minimum,0.49,400
+just_above_maximum,90.01,400
+negative,-1,400
+text,abc,400
