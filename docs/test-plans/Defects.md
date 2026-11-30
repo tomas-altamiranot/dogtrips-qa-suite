@@ -1,0 +1,12 @@
+# Defects — DogTrips
+
+| ID | Title | Level | Severity | Steps | Expected | Actual | Root cause | Found by | Status |
+|---|---|---|---|---|---|---|---|---|---|
+| DEF-01 | Reservation code uses the previous year for January 1st trips | Unit | Medium | generarResumenReserva({folio:42}, {fecha:"2027-01-01"}) with TZ America/Mexico_City | DT-2027-0042 | DT-2026-0042 | new Date('YYYY-MM-DD') is parsed as UTC midnight, which is Dec 31 in UTC-6 | UT-RG-24 (Jest, test.failing) | Open |
+| DEF-02 | A client can approve their own Meet & Greet | API | High | PATCH /api/contactos/:id/estatus with a client token | 403 Forbidden | 200 OK, contact approved | Route only uses protect (session), no admin role check | Postman 04 Known defects | Open |
+| DEF-03 | A client can list every prospect's personal data | API | High | GET /api/contactos with a client token | 403 Forbidden | 200 OK with names, emails, phones and addresses | Route only uses protect (session), no admin role check | Postman 04 Known defects | Open |
+| DEF-04 | Updating a pet accepts a weight of 500 kg | API | Medium | PUT /api/mascotas/:id {peso: 500} | 400 Bad Request | 200 OK | validarPesoMascota is only applied on create | Postman 04 Known defects | Open |
+| DEF-05 | A malformed id returns 200 OK with an internal error | API | Medium | PUT /api/mascotas/abc | 400 or 404 | 200 OK + Mongoose CastError message and stack trace | errorMiddleware keeps the default res.statusCode (200) and returns the stack | Postman 04 Known defects | Open |
+| DEF-06 | Login without a password returns 200 OK | API | High | POST /api/usuarios/login {email} (no password) | 401 Unauthorized | 200 OK + "Illegal arguments" message and stack trace | bcrypt.compare(undefined) throws; errorMiddleware answers 200 | Postman 04 Known defects | Open |
+| DEF-UI-01 | Logout from the dashboard button leaves the navbar logged in | UI | Medium | Login as client, click Cerrar Sesión inside the dashboard | Navbar shows Login | Navbar still shows Mi Panel / Cerrar Sesión | Button clears localStorage but never calls logout() from AuthContext | Cypress known-defects | Open |
+| DEF-UI-02 | An invalid token keeps the admin dashboard open | UI | Medium | Invalid token in localStorage, open /admin-dashboard | On 401, redirect to /login | Stays on the panel showing "Sin leads" | Front end ignores 401 responses | Cypress known-defects (first seen on Netlify) | Open |
