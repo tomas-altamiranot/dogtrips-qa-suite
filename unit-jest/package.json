@@ -1,0 +1,19 @@
+{
+  "name": "dogtrips-unit-jest",
+  "version": "1.0.0",
+  "description": "Unit tests (Jest) for DogTrips business logic",
+  "scripts": {
+    "test": "jest",
+    "test:smoke": "jest __tests__/smoke",
+    "test:regression": "jest __tests__/regression",
+    "coverage": "jest --coverage"
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "collectCoverageFrom": ["src/**/*.js"],
+    "testPathIgnorePatterns": ["/node_modules/", "/fixtures/"]
+  },
+  "devDependencies": {
+    "jest": "^29.7.0"
+  }
+}

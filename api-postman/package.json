@@ -1,0 +1,15 @@
+{
+  "name": "dogtrips-api-postman",
+  "version": "1.0.0",
+  "description": "API tests (Postman + Newman) for DogTrips",
+  "scripts": {
+    "smoke": "newman run DogTrips.postman_collection.json -e DogTrips.postman_environment.json --folder Smoke",
+    "regression": "newman run DogTrips.postman_collection.json -e DogTrips.postman_environment.json --folder Smoke --folder Regression",
+    "data": "newman run DogTrips.postman_collection.json -e DogTrips.postman_environment.json -d data/login_data.csv --folder \"Data-driven Login (CSV)\"",
+    "report": "newman run DogTrips.postman_collection.json -e DogTrips.postman_environment.json --folder Smoke --folder Regression -r cli,htmlextra --reporter-htmlextra-export newman-report/report.html"
+  },
+  "devDependencies": {
+    "newman": "^6.2.1",
+    "newman-reporter-htmlextra": "^1.23.1"
+  }
+}

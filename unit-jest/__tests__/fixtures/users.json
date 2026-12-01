@@ -1,0 +1,5 @@
+{
+  "admin": { "id": "a1", "nombre": "DogTrips Admin", "rol": "admin" },
+  "client": { "id": "c1", "nombre": "Test Client", "rol": "cliente" },
+  "otherClient": { "id": "c2", "nombre": "Other Client", "rol": "cliente" }
+}
