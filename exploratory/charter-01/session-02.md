@@ -7,7 +7,7 @@
 - Charter: Authentication and Session Management
 - Tester: Isaac Padilla Lima
 - Date: December 1, 2026
-- Duration: PENDING_CONFIRMATION
+- Duration: 35 minutes
 - Team exploratory session: 03
 - Environment: Deployed web application
 - URL: https://dogtrips.netlify.app
